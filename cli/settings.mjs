@@ -1,5 +1,5 @@
 // Every setting you can change in the app (Settings, Control Center and the wallpaper
-// gallery) as one table. `bro settings`, `bro set` and the interactive settings menu all
+// gallery) as one table. `mirage settings`, `mirage set` and the interactive settings menu all
 // read it, so they agree with each other and with the defaults in src/shared/config.cjs.
 
 import fs from 'fs';
@@ -165,6 +165,8 @@ export const SETTINGS = [
   toggle('motion', 'motion', 'Performance', 'Animations', 'Turn animations off to save battery', true, { aliases: ['animations'] }),
 
   // desktop
+  toggle('island', 'island', 'Desktop', 'Dynamic Island', 'The notch at the top of the screen. Off brings back the menu bar', true, { aliases: ['notch'] }),
+  toggle('clipboard', 'clipHistory', 'Desktop', 'Clipboard history', "The island's clipboard tab (kept in memory only)", true, { aliases: ['cliphistory', 'clips'] }),
   toggle('menubar', 'menubarFixed', 'Desktop', 'Always show menu bar', 'Off: the menu bar hides and slides down at the top edge', true, { aliases: ['menubarfixed'] }),
   toggle('albumart', 'albumWall', 'Desktop', 'Album art wallpaper', 'Show the album art full screen while music plays', true, { aliases: ['albumwall', 'album'] }),
   toggle('visualizer', 'visualizer', 'Desktop', 'Music visualizer', 'Bars in the Now Playing view', true),

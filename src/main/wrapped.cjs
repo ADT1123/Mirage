@@ -4,7 +4,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { app, clipboard, shell } = require('electron');
+const { app, clipboard, shell, ClipboardItem } = require('electron');
 const config = require('../shared/config.cjs');
 const brand = require('../shared/brand.cjs');
 const git = require('./git.cjs');
@@ -81,7 +81,8 @@ async function save(win, rect) {
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `Wrapped ${activity.dayKey()}.png`);
   fs.writeFileSync(file, img.toPNG());
-  clipboard.writeImage(img);
+  // Electron's clipboard takes images as PNG blobs now (writeImage is gone)
+  await clipboard.write([new ClipboardItem({ 'image/png': new Blob([img.toPNG()], { type: 'image/png' }) })]).catch(() => {});
   shell.showItemInFolder(file);
   return file;
 }

@@ -1,6 +1,6 @@
 {
   "name": "Mirage",
-  "command": "bro",
+  "command": "mirage",
   "slug": "mirage",
   "tagline": "a wallpaper studio for your desktop"
 }

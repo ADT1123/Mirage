@@ -26,6 +26,8 @@ function defaults() {
     planet: 'moon', // Astronomy theme: moon | mars | earth
     weatherFx: 'auto', // rain/snow over the desktop when it's really happening: auto | off | rain | snow | storm
     pet: 'cat', // a little desktop pet on the dock: cat | bird | off
+    island: true, // the Dynamic Island at the top of the screen; false brings back the menu bar
+    clipHistory: true, // the island's clipboard history (kept in memory only)
     menubarFixed: true, // false = the menu bar hides and slides down at the top edge
     perf: 'auto', // auto | saver | full: auto saves power on battery and on modest laptops
     wallQuality: 'auto', // auto | low | balanced | high: how sharp the live wallpapers render

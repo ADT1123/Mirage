@@ -47,6 +47,8 @@ function load() {
     SHAppBarMessage: shell32.func('uintptr_t __stdcall SHAppBarMessage(uint32_t msg, _Inout_ WALL_APPBARDATA *data)'),
     PowerGetEffectiveOverlayScheme: powrprof.func('uint32 __stdcall PowerGetEffectiveOverlayScheme(_Out_ WALL_GUID *g)'),
     PowerSetActiveOverlayScheme: powrprof.func('uint32 __stdcall PowerSetActiveOverlayScheme(WALL_GUID *g)'),
+    SetSuspendState: powrprof.func('bool __stdcall SetSuspendState(bool hibernate, bool force, bool wakeupEventsDisabled)'),
+    GetClipboardSequenceNumber: user32.func('uint32_t __stdcall GetClipboardSequenceNumber()'),
     GetForegroundWindow: user32.func('intptr_t __stdcall GetForegroundWindow()'),
     GetWindowThreadProcessId: user32.func('uint32_t __stdcall GetWindowThreadProcessId(intptr_t hwnd, _Out_ uint32_t *pid)'),
     GetLastInputInfo: user32.func('bool __stdcall GetLastInputInfo(_Inout_ WALL_LASTINPUT *info)'),
@@ -87,6 +89,7 @@ function pointer() {
     down: (k.GetAsyncKeyState(0x01) & 0x8000) !== 0,
     ctrl: (k.GetAsyncKeyState(0x11) & 0x8000) !== 0,
     overDesktop: cls === 'Progman' || cls === 'WorkerW',
+    root: Number(root) || 0,
   };
 }
 
@@ -105,6 +108,23 @@ function tapKey(name) {
 function lock() {
   if (linux) return linux.lock();
   if (WIN) load().LockWorkStation();
+}
+
+// Sleep, not hibernate: called directly, because the usual rundll32 one-liner passes its
+// arguments wrongly and hibernates on PCs that have hibernation turned on.
+function sleep() {
+  if (WIN) return load().SetSuspendState(false, false, false);
+  return false;
+}
+
+// changes every time anything is copied, so the clipboard is only read when it really changed
+function clipboardSequence() {
+  if (!WIN) return null;
+  try {
+    return load().GetClipboardSequenceNumber();
+  } catch {
+    return null;
+  }
 }
 
 // Tell Windows (and apps) that the light/dark theme changed.
@@ -302,7 +322,10 @@ function coveredMonitor(ownHwnds = []) {
     if (!k.GetMonitorInfoW(k.MonitorFromWindow(hwnd, 2), info)) return null;
     const m = info.rcWork; // maximized windows fill the work area; fullscreen ones the whole monitor
     const covers = r.left <= m.left + 8 && r.top <= m.top + 8 && r.right >= m.right - 8 && r.bottom >= m.bottom - 8;
-    return covers ? info.rcMonitor : null;
+    if (!covers) return null;
+    // full: it covers the taskbar too (a full-screen video or game), not just the work area
+    const s = info.rcMonitor;
+    return { ...s, full: r.left <= s.left && r.top <= s.top && r.right >= s.right && r.bottom >= s.bottom };
   } catch {
     return null;
   }
@@ -352,4 +375,4 @@ function foregroundApp() {
   }
 }
 
-module.exports = { coveredMonitor, wifiScan, powerStatus, powerMode, setPowerMode, idleSeconds, foregroundApp, pointer, tapKey, lock, broadcastThemeChange, taskbarAutoHide, setTaskbarAutoHide, getVolume, setVolume, setMute };
+module.exports = { coveredMonitor, sleep, clipboardSequence, wifiScan, powerStatus, powerMode, setPowerMode, idleSeconds, foregroundApp, pointer, tapKey, lock, broadcastThemeChange, taskbarAutoHide, setTaskbarAutoHide, getVolume, setVolume, setMute };

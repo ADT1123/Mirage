@@ -33,6 +33,7 @@ function load() {
     GetSystemMetrics: user32.func('int __stdcall GetSystemMetrics(int index)'),
     IsWindow: user32.func('bool __stdcall IsWindow(intptr_t hwnd)'),
     InvalidateRect: user32.func('bool __stdcall InvalidateRect(intptr_t hwnd, void *rect, bool erase)'),
+    GetWindow: user32.func('intptr_t __stdcall GetWindow(intptr_t hwnd, uint32_t cmd)'),
   };
   return api;
 }
@@ -46,6 +47,8 @@ const WS_THICKFRAME = 0x00040000;
 const WS_EX_LAYERED = 0x00080000;
 const WS_EX_TOOLWINDOW = 0x00000080;
 const WS_EX_APPWINDOW = 0x00040000;
+const WS_EX_TOPMOST = 0x00000008;
+const SWP_NOOWNERZORDER = 0x200;
 const LWA_ALPHA = 0x2;
 const SMTO_NORMAL = 0x0;
 const SWP_NOSIZE = 0x1;
@@ -152,4 +155,33 @@ function raise(info) {
   } catch {}
 }
 
-module.exports = { attach, isAttached, raise, refreshDesktop, findDesktopHost, hwndOf };
+// Puts a normal (not always-on-top) window directly above the desktop, under every app window, so
+// it reads as part of the desktop: any window that reaches it covers it. The desktop itself is the
+// top-level window holding the icons (Progman on the raised layout, a WorkerW on the classic one).
+function sinkToDesktop(win) {
+  if (os.platform() !== 'win32' || !win || win.isDestroyed()) return false;
+  try {
+    const w = load();
+    const hwnd = hwndOf(win);
+    let host = 0;
+    w.EnumWindows((top) => {
+      if (w.FindWindowExW(top, 0, 'SHELLDLL_DefView', null)) {
+        host = top;
+        return false;
+      }
+      return true;
+    }, 0);
+    if (!host) return false;
+    const above = w.GetWindow(host, 3 /* GW_HWNDPREV */);
+    if (above === hwnd) return true; // already there
+    // inserting after an always-on-top window would make ours one too: with nothing else open,
+    // the top of the normal windows is the same spot
+    const topmost = above && Number(w.GetWindowLongPtrW(above, GWL_EXSTYLE)) & WS_EX_TOPMOST;
+    w.SetWindowPos(hwnd, above && !topmost ? above : 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+module.exports = { attach, isAttached, raise, refreshDesktop, findDesktopHost, hwndOf, sinkToDesktop };

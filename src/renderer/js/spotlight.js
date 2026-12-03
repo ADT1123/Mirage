@@ -44,7 +44,7 @@ export function start() {
       </div>
       <div class="sp-list"></div>
       <div class="sp-ai" hidden></div>
-      <div class="sp-foot"><span><kbd>↵</kbd> open</span><span><kbd>Ctrl</kbd><kbd>↵</kbd> show in folder</span><span><kbd>Tab</kbd> complete</span><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>esc</kbd> close</span></div>
+      <div class="sp-foot"><span><kbd>↵</kbd> open</span><span><kbd>Ctrl</kbd><kbd>↵</kbd> show in folder</span><span><kbd>Shift</kbd><kbd>↵</kbd> search web</span><span><kbd>Tab</kbd> complete</span><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>esc</kbd> close</span></div>
     </div>`;
   const input = root.querySelector('.sp-input');
   const list = root.querySelector('.sp-list');
@@ -150,6 +150,13 @@ export function start() {
   };
 
   input.addEventListener('input', query);
+  let warmed = false;
+  input.addEventListener('input', () => {
+    if (!warmed && /^\s*ask\b/i.test(input.value)) {
+      warmed = true;
+      window.wall.aiWarm?.(); // load the model while the question is typed
+    }
+  });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
@@ -163,6 +170,11 @@ export function start() {
         input.value = it.title;
         query();
       }
+    } else if (e.key === 'Enter' && e.shiftKey) {
+      // Shift+Enter: straight to a web search for whatever is typed, whatever the top hit is
+      e.preventDefault();
+      const q = input.value.trim();
+      if (q) window.wall.spotOpen({ kind: 'web', target: `https://www.google.com/search?q=${encodeURIComponent(q)}` }, false);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       open(e.ctrlKey || e.metaKey);
@@ -197,6 +209,7 @@ export function start() {
   });
 
   window.wall.onSpotlightShow(() => {
+    warmed = false;
     input.value = '';
     query();
     setTimeout(() => {

@@ -290,7 +290,7 @@ function editor() {
 
 // ---------------------------------------------------------------- keyboard shortcuts (GNOME)
 // On Wayland, apps can't grab global keys, so we add two GNOME custom shortcuts that run the
-// CLI instead. Only done when you run `bro shortcuts`; nothing else is touched.
+// CLI instead. Only done when you run `mirage shortcuts`; nothing else is touched.
 
 const MK = 'org.gnome.settings-daemon.plugins.media-keys';
 const KB_PATH = '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/';

@@ -166,7 +166,7 @@ const WIDGET = {
   },
 };
 
-// Everything below is deliberately left out of a share; `bro export --show` proves it.
+// Everything below is deliberately left out of a share; `mirage export --show` proves it.
 const STRIPPED = [
   'name — your name in the greeting',
   'city — your weather city',

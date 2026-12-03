@@ -2,7 +2,7 @@
 //   npm run icon
 // icon.png / icon.ico / tray.png: the rounded-square mark alone, on a transparent background.
 // logo.png / logo-dark.png: mark plus the MIRAGE wordmark for the README (dark text / white text).
-// cli/logo.mjs: the mark redrawn as terminal art for the bro CLI.
+// cli/logo.mjs: the mark redrawn as terminal art for the mirage CLI.
 const fs = require('fs');
 const path = require('path');
 const { app, BrowserWindow } = require('electron');

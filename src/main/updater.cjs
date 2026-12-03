@@ -1,6 +1,9 @@
-// Updates for people who cloned the repo: every few minutes we ask git whether the GitHub
-// branch has new commits. If so, the wallpaper shows "Update available"; one click pulls,
-// reinstalls dependencies when they changed, and restarts.
+// Two kinds of install, one "Update ready" pill:
+//  - cloned with git: every few minutes we ask git whether the GitHub branch has new commits;
+//    one click pulls, reinstalls dependencies when they changed, and restarts.
+//  - installed with Mirage-Setup-x.y.z.exe: electron-updater asks GitHub Releases for a newer
+//    installer, one click downloads it (checked against the sha512 in latest.yml) and runs it.
+// Either way, what people read comes from release.json, never from commit or release text.
 
 const fs = require('fs');
 const path = require('path');
@@ -31,6 +34,17 @@ function npmInstall() {
 }
 
 const isRepo = () => fs.existsSync(path.join(ROOT, '.git'));
+
+// The CLI loads this file under plain Node, where require('electron') is just a path string.
+const packaged = () => {
+  try {
+    return !!require('electron').app?.isPackaged;
+  } catch {
+    return false;
+  }
+};
+
+const REPO = 'ADT1123/Mirage-by-BBC';
 
 // one release entry, cleaned up: anything the file gets wrong can't break the popup
 const entry = (r) =>
@@ -63,7 +77,7 @@ const AREAS = [
   [/^src\/renderer\/js\/(widgets|widgetform|editor)\.js$/, 'Widget improvements'],
   [/^src\/renderer\/styles\//, 'Design touch-ups'],
   [/^(docs|README)/, 'Updated help and setup guides'],
-  [/^cli\//, 'Improvements to the bro command'],
+  [/^cli\//, 'Improvements to the mirage command'],
 ];
 function headline(files) {
   const hits = AREAS.filter(([re]) => files.some((f) => re.test(f))).map(([, label]) => label);
@@ -101,7 +115,90 @@ async function incoming() {
   return { release: { ...GENERIC, title: headline(files) }, changes: [], history: next.slice(0, 20) };
 }
 
+// ---------- installed from the setup .exe ----------
+
+let pending = null; // the newer version electron-updater found, until it is installed
+
+function installer() {
+  const { autoUpdater } = require('electron-updater');
+  autoUpdater.autoDownload = false; // nothing downloads until the person clicks Update now
+  autoUpdater.autoInstallOnAppQuit = false;
+  autoUpdater.allowPrerelease = false;
+  return autoUpdater;
+}
+
+const parseReleases = (text) => {
+  try {
+    const j = JSON.parse(text);
+    return (Array.isArray(j) ? j : Array.isArray(j.releases) ? j.releases : [j]).map(entry).filter(Boolean);
+  } catch {
+    return [];
+  }
+};
+
+// release.json as it was at the tag of the new version; the copy we shipped stands in when offline
+async function releasesFor(tag) {
+  try {
+    const res = await fetch(`https://raw.githubusercontent.com/${REPO}/${tag}/release.json`, { signal: AbortSignal.timeout(15000) });
+    if (res.ok) return parseReleases(await res.text());
+  } catch {}
+  return [];
+}
+
+const shipped = () => {
+  try {
+    return parseReleases(fs.readFileSync(path.join(ROOT, 'release.json'), 'utf8'));
+  } catch {
+    return [];
+  }
+};
+
+// The pill's "x" hides it until `behind` grows, so `behind` counts versions announced, not commits.
+let announced = 0;
+let lastAnnounced = '';
+
+async function checkInstalled() {
+  const have = require('electron').app.getVersion();
+  try {
+    const found = await installer().checkForUpdates();
+    const next = found?.updateInfo?.version;
+    if (!found?.isUpdateAvailable || !next || !newer(next, have)) {
+      pending = null;
+      return (status = { available: false, behind: 0, release: GENERIC, changes: [], history: shipped().slice(0, 20), checked: Date.now(), error: null });
+    }
+    const all = await releasesFor(`v${next}`);
+    const fresh = all.filter((r) => newer(r.version, have));
+    const release = fresh[0] || { ...GENERIC, version: next };
+    const isNew = next !== lastAnnounced;
+    if (isNew) (lastAnnounced = next), announced++;
+    pending = { from: have, to: next };
+    status = { available: true, behind: announced, release, changes: fresh.slice(0, 5), history: (all.length ? all : shipped()).slice(0, 20), checked: Date.now(), error: null };
+    if (isNew) for (const fn of listeners) fn(status);
+    return status;
+  } catch (e) {
+    // no release published yet is not a network problem: there is simply nothing newer
+    if (/No published versions/i.test(String(e?.message))) return (status = { available: false, behind: 0, release: GENERIC, changes: [], history: shipped().slice(0, 20), checked: Date.now(), error: null });
+    return (status = { ...status, error: 'offline', checked: Date.now() });
+  }
+}
+
+async function applyInstalled() {
+  if (!pending) await checkInstalled();
+  if (!pending) return { ok: false, reason: 'You already have the latest version' };
+  try {
+    const u = installer();
+    await u.downloadUpdate();
+    const { from, to } = pending;
+    // the setup runs quietly once Mirage has quit, then starts the new version by itself
+    setTimeout(() => u.quitAndInstall(true, true), 800);
+    return { ok: true, restarting: true, from, to };
+  } catch {
+    return { ok: false, reason: 'Could not download the update. Check your internet connection' };
+  }
+}
+
 async function check() {
+  if (packaged()) return checkInstalled();
   if (!isRepo()) return (status = { ...status, error: 'not-a-clone', checked: Date.now() });
   const fetched = await git(['fetch', '--quiet']);
   if (!fetched.ok) return (status = { ...status, error: 'offline', checked: Date.now() });
@@ -118,6 +215,7 @@ async function apply() {
   if (busy) return { ok: false, reason: 'An update is already running' };
   busy = true;
   try {
+    if (packaged()) return await applyInstalled();
     if (!isRepo()) return { ok: false, reason: 'This copy was not cloned with git, so it cannot update itself' };
     // npm install often rewrites package-lock.json; that alone shouldn't block an update
     const files = (await git(['diff', '--name-only', 'HEAD'])).out.split('\n').filter(Boolean);

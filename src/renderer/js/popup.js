@@ -749,7 +749,8 @@ function settings(root) {
         <div class="sm-card">
           ${sw('motion', 'Animations', cfg.motion !== false)}
           ${sw('weatherFx', 'Live weather', cfg.weatherFx !== 'off')}
-          ${sw('menubarFixed', 'Always show menu bar', cfg.menubarFixed !== false)}
+          ${sw('island', 'Dynamic Island', cfg.island !== false)}
+          ${cfg.island === false ? sw('menubarFixed', 'Always show menu bar', cfg.menubarFixed !== false) : ''}
           ${sw('albumWall', 'Album art wallpaper', cfg.albumWall !== false)}
           ${sw('visualizer', 'Music visualizer', cfg.visualizer !== false)}
           ${sw('clock24', '24-hour clock', !!cfg.clock24)}
@@ -857,7 +858,7 @@ function settings(root) {
         taskbar = await window.wall.sysSet('taskbar', !taskbar);
         return paint();
       }
-      if (k === 'motion' || k === 'visualizer' || k === 'albumWall' || k === 'menubarFixed' || k === 'bgMotion') cfg[k] = cfg[k] === false;
+      if (k === 'motion' || k === 'visualizer' || k === 'albumWall' || k === 'menubarFixed' || k === 'bgMotion' || k === 'island') cfg[k] = cfg[k] === false;
       else if (k === 'weatherFx') cfg.weatherFx = cfg.weatherFx === 'off' ? 'auto' : 'off';
       else cfg[k] = !cfg[k];
     }
@@ -1095,7 +1096,7 @@ function projectsView(root) {
           </button>`,
             )
             .join('')
-        : '<div class="wx-loading">No projects found. Add a folder with: bro repo scan &lt;folder&gt;</div>';
+        : '<div class="wx-loading">No projects found. Add a folder with: mirage repo scan &lt;folder&gt;</div>';
       fit();
     };
     const open = (i, reveal) => shown[i] && window.wall.action(reveal ? 'reveal' : 'repo', shown[i].path);

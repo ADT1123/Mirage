@@ -3,7 +3,7 @@
 # Mirage one-command installer for Linux.
 #
 # Checks Git and Node 22+, clones (or updates) the repo, installs it,
-# turns on the `bro` command and starts Mirage.
+# turns on the `mirage` command and starts Mirage.
 #
 # It never installs Git, Node or anything else for you. If something is
 # missing it tells you the command to get it and stops.
@@ -244,9 +244,9 @@ if ! node -e "require('electron')"; then
 fi
 note "Electron is ready."
 
-# ----------------------------------------------------------- bro command ----
+# ----------------------------------------------------------- mirage command ----
 
-step "Turning on the  bro  command (npm link)"
+step "Turning on the  mirage  command (npm link)"
 
 LINK_LOG="$(mktemp)"
 set +e
@@ -259,7 +259,7 @@ if [ "$LINK_RC" -ne 0 ]; then
   if grep -qiE 'eacces|permission denied' "$LINK_LOG"; then
     printf '\n'
     warn "npm link needs permission to write where your Node keeps global commands."
-    warn "Mirage itself is fine. To get the  bro  command, run this once yourself:"
+    warn "Mirage itself is fine. To get the  mirage  command, run this once yourself:"
     warn ""
     warn "    cd $DIR  &&  sudo npm link"
     warn ""
@@ -268,12 +268,12 @@ if [ "$LINK_RC" -ne 0 ]; then
     warn "    cd $DIR  &&  npm run cli -- status"
   else
     printf '\n'
-    warn "npm link failed, so the  bro  command is not available yet."
+    warn "npm link failed, so the  mirage  command is not available yet."
     warn "Mirage itself is fine. Run commands from the folder instead:"
     warn "    cd $DIR  &&  npm run cli -- status"
   fi
 else
-  note "Done. The  bro  command works in any new terminal."
+  note "Done. The  mirage  command works in any new terminal."
 fi
 rm -f "$LINK_LOG"
 
@@ -299,11 +299,11 @@ fi
 printf '\n%sAll set.%s\n\n' "$C_OK" "$C_OFF"
 printf '  Alt+W         edit mode: drag, resize and restyle widgets\n'
 printf '  Ctrl+Space    Spotlight: apps, files, settings, math, web, AI\n'
-printf '  bro help      every other command\n\n'
+printf '  mirage help      every other command\n\n'
 printf '  Mirage lives in    %s\n' "$DIR"
 printf '  Settings live in   %s\n\n' "$HOME/.mirage"
-printf '  bro doctor         check which features work on this machine\n'
-printf '  bro shortcuts      add Alt+W and Ctrl+Space on Wayland (Ubuntu 26.04)\n'
-printf '  bro autostart on   start Mirage when you log in\n'
-printf '  bro stop           bring your normal wallpaper back\n\n'
+printf '  mirage doctor         check which features work on this machine\n'
+printf '  mirage shortcuts      add Alt+W and Ctrl+Space on Wayland (Ubuntu 26.04)\n'
+printf '  mirage autostart on   start Mirage when you log in\n'
+printf '  mirage stop           bring your normal wallpaper back\n\n'
 printf '  Guide: https://github.com/ADT1123/Mirage-by-BBC/blob/main/docs/SETUP-LINUX.md\n\n'

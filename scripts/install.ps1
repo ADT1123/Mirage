@@ -3,7 +3,7 @@
     Mirage one-command installer for Windows.
 
     Checks Git and Node 22+, clones (or updates) the repo, installs it,
-    turns on the `bro` command and starts Mirage.
+    turns on the `mirage` command and starts Mirage.
 
     It never installs Git, Node or anything else for you. If something is
     missing it tells you where to get it and stops.
@@ -236,19 +236,19 @@ function Install-Mirage {
         )
         Write-Note 'Electron is ready.'
 
-        # ----------------------------------------------- the bro command ----
+        # ----------------------------------------------- the mirage command ----
 
-        Write-Step 'Turning on the  bro  command (npm link)'
+        Write-Step 'Turning on the  mirage  command (npm link)'
         & $Npm link
         if ($LASTEXITCODE -ne 0) {
             Write-Host ''
-            Write-Warn 'npm link failed, so the  bro  command is not available yet.'
+            Write-Warn 'npm link failed, so the  mirage  command is not available yet.'
             Write-Warn 'Mirage itself is fine. Two ways around it:'
             Write-Warn "  - run commands from the folder:  cd $Dir   then  npm run cli -- status"
             Write-Warn "  - or try the link again later:   cd $Dir   then  npm link"
         }
         else {
-            Write-Note 'Done. The  bro  command works in any new PowerShell window.'
+            Write-Note 'Done. The  mirage  command works in any new PowerShell window.'
         }
 
         # ------------------------------------------------------ start it ----
@@ -281,13 +281,13 @@ function Install-Mirage {
     Write-Host ''
     Write-Host '  Alt+W         edit mode: drag, resize and restyle widgets'
     Write-Host '  Ctrl+Space    Spotlight: apps, files, settings, math, web, AI'
-    Write-Host '  bro help      every other command'
+    Write-Host '  mirage help      every other command'
     Write-Host ''
     Write-Host "  Mirage lives in    $Dir"
     Write-Host "  Settings live in   $(Join-Path $env:USERPROFILE '.mirage')"
     Write-Host ''
-    Write-Host '  bro autostart on   start Mirage when you sign in'
-    Write-Host '  bro stop           bring your normal wallpaper back'
+    Write-Host '  mirage autostart on   start Mirage when you sign in'
+    Write-Host '  mirage stop           bring your normal wallpaper back'
     Write-Host ''
     Write-Host '  Guide: https://github.com/ADT1123/Mirage-by-BBC/blob/main/docs/SETUP-WINDOWS.md'
     Write-Host ''

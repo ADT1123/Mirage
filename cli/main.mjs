@@ -12,7 +12,7 @@ const red = (s) => paint('31', s);
 const dim = (s) => paint('2', s);
 const bold = (s) => paint('1', s);
 
-// Results speak the interactive shell's language ("/start"); here you type "bro start".
+// Results speak the interactive shell's language ("/start"); here you type "mirage start".
 const NAMES = COMMANDS.flatMap((c) => [c.name, ...(c.aliases || []).filter((a) => /^\w+$/.test(a))]);
 const SLASH = new RegExp(`(^|[\\s(“"'])/(${NAMES.join('|')})(?=$|[\\s,.:)”"'])`, 'g');
 const speak = (s) => String(s ?? '').replace(SLASH, `$1${cli} $2`);

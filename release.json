@@ -15,7 +15,7 @@
       "title": "First-run setup, shareable setups and a lighter touch on battery",
       "notes": [
         "Set up in four steps the first time you start it",
-        "Share your whole desktop as one code: bro export and bro import",
+        "Share your whole desktop as one code: mirage export and mirage import",
         "Wallpapers ease off on battery and pause below 20%",
         "Control Center shows what the wallpaper is costing right now",
         "Your own photo drifts and leans towards the pointer",

@@ -25,4 +25,4 @@ jobs:
           for f in $(git ls-files 'src/**/*.cjs' 'cli/*.mjs' 'scripts/*.cjs'); do node --check "$f"; done
           for f in $(git ls-files 'src/renderer/js/*.js'); do cp "$f" /tmp/check.mjs; node --check /tmp/check.mjs; done
       - name: Known vulnerabilities
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --audit-level=high

@@ -8,6 +8,8 @@ import { mountAmbient, updateAmbient, confetti } from './ambient.js';
 
 const q = new URLSearchParams(location.search);
 const MODE = q.get('mode') || 'wallpaper'; // wallpaper | edit
+// windows that are a page of their own rather than a desktop (no scene, no widgets)
+const PAGES = ['popup', 'spotlight', 'player', 'island'];
 const PRIMARY = q.get('primary') !== '0';
 const DEMO = q.has('demo');
 // Linux: room for the desktop's own top panel above our menu bar
@@ -94,7 +96,7 @@ function applyAppearance() {
 }
 darkQuery.addEventListener('change', () => {
   applyAppearance();
-  if (cfg && MODE !== 'popup' && MODE !== 'spotlight' && MODE !== 'player') applyLook();
+  if (cfg && !PAGES.includes(MODE)) applyLook();
 });
 // Smart Stack: which card each stack shows right now (runtime only, not saved)
 const stackIdx = new Map();
@@ -129,13 +131,53 @@ async function applyLook() {
   const key = `${wall?.id ?? theme()}|${root.dataset.bg}|${classic ? root.dataset.appearance : ''}`;
   if (key !== sceneKey) {
     sceneKey = key;
-    scene?.destroy();
-    if (root.dataset.bg === 'image') scene = null;
-    else scene = classic ? mountScene(sceneEl, wall?.scene || theme(), ctx()) : mountWall(sceneEl, wall, ctx());
-    if (!scene) sceneEl.innerHTML = '';
+    swapScene(wall, classic);
   } else {
     scene?.update(ctx());
   }
+}
+
+// Changing wallpaper crossfades instead of cutting. The new one mounts in its own layer above the
+// old, fades in once it has drawn its first frame (a live wallpaper compiles its shader first),
+// and only then is the old one torn down. A second change mid-fade finishes the first at once.
+let fading = null;
+function swapScene(wall, classic) {
+  fading?.finish();
+  const prev = scene;
+  const prevLayer = sceneEl.lastElementChild;
+  if (root.dataset.bg === 'image') {
+    prev?.destroy();
+    sceneEl.innerHTML = '';
+    scene = null;
+    return;
+  }
+  const layer = document.createElement('div');
+  layer.className = 'sc-layer';
+  sceneEl.append(layer);
+  scene = classic ? mountScene(layer, wall?.scene || theme(), ctx()) : mountWall(layer, wall, ctx());
+  let over = false;
+  const finish = () => {
+    if (over) return;
+    over = true;
+    layer.classList.add('in');
+    if (prevLayer) {
+      prev?.destroy();
+      prevLayer.remove();
+    }
+    fading = null;
+  };
+  // engine wallpapers say when they've drawn (canvas.wallStats); everything else is ready now
+  const drawsLate = !classic && ['shader', 'astro'].includes(wall?.kind);
+  const t0 = performance.now();
+  const wait = () => {
+    if (over) return;
+    if (drawsLate && !layer.querySelector('canvas')?.wallStats && performance.now() - t0 < 3000) return requestAnimationFrame(wait);
+    layer.classList.add('in');
+    if (!prevLayer) return finish();
+    setTimeout(finish, 950); // the fade's length (base.css .sc-layer)
+  };
+  fading = { finish };
+  requestAnimationFrame(() => requestAnimationFrame(wait));
 }
 
 // Wallpaper blur (Control Center): the scene and photo layers blur, and grow just enough that
@@ -240,7 +282,8 @@ function checkCelebrations() {
 const MENUBAR = { id: 'menubar', type: 'menubar', x: 0, y: 0 };
 
 function render(opts = {}) {
-  const list = PRIMARY ? [MENUBAR, ...cfg.widgets.filter((w) => w.type !== 'menubar')] : [];
+  const bar = cfg.island === false ? [MENUBAR] : []; // the Dynamic Island replaces the menu bar
+  const list = PRIMARY ? [...bar, ...cfg.widgets.filter((w) => w.type !== 'menubar')] : [];
   const seen = new Set();
   const c = ctx();
   for (const w of list) {
@@ -572,7 +615,7 @@ async function boot() {
   root.dataset.mode = MODE;
 
   // popups (note/to-do editor, Control Center, calendar, menu) and Spotlight are their own small apps
-  if (MODE === 'popup' || MODE === 'spotlight' || MODE === 'player') {
+  if (PAGES.includes(MODE)) {
     root.dataset.theme = theme();
     applyAppearance();
     window.wall.onConfig((next) => {
@@ -585,7 +628,7 @@ async function boot() {
       applyAppearance();
     });
     setInterval(applyAppearance, 60 * 1000);
-    const mod = await import({ popup: './popup.js', spotlight: './spotlight.js', player: './player.js' }[MODE]);
+    const mod = await import({ popup: './popup.js', spotlight: './spotlight.js', player: './player.js', island: './island.js' }[MODE]);
     mod.start({ cfg, info, params: q });
     document.fonts.ready.then(() => root.classList.add('ready'));
     return;

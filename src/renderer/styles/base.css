@@ -99,6 +99,10 @@ body {
 [data-blur] #scene, [data-blur] #backdrop { filter: blur(var(--wall-blur)); transform: scale(var(--wall-grow)); }
 
 .sc { position: absolute; inset: 0; overflow: hidden; }
+/* each wallpaper gets a layer, so a new one can fade in over the old (app.js swapScene) */
+.sc-layer { position: absolute; inset: 0; opacity: 0; transform: scale(1.035); transition: opacity 0.9s ease, transform 1.3s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.sc-layer.in { opacity: 1; transform: none; }
+[data-motion='off'] .sc-layer { transition: none; transform: none; }
 
 /* Animations off: every animation jumps straight to its end, so things that fade or slide in
    still appear (freezing them at the first frame would leave them invisible). The album-art

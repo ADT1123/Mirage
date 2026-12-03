@@ -12,14 +12,19 @@ Please don't open a public issue for security problems. Use GitHub's private rep
 - **The AI is local.** The Assistant runs through Ollama on your machine; nothing you type leaves it.
 - **Sandboxed windows.** Every Mirage window is sandboxed, can't open new windows, and can't
   navigate to websites. Links open in your normal browser.
-- **Local control only.** The `bro` command talks to Mirage over `127.0.0.1` only, and requests
+- **Local control only.** The `mirage` command talks to Mirage over `127.0.0.1` only, and requests
   must carry a special header and a localhost address, so web pages can't reach it.
-- **Updates come only from this repository**, as fast-forward `git pull`s you approve with a click.
-  They never overwrite files you changed.
+- **Updates come only from this repository.** A copy installed with `git clone` gets fast-forward `git pull`s
+  you approve with a click; they never overwrite files you changed. A copy installed from
+  `Mirage-Setup-x.y.z.exe` gets the installer from this repository's GitHub Releases, also only after you
+  click, and it is checked against the SHA-512 hash published in the release before it runs.
+- **The installer isn't code-signed yet**, so Windows SmartScreen warns about it. Download it only from this
+  repository's Releases page.
 
 ## Network requests Mirage makes
 
 Weather (Open-Meteo), city lookup (ipapi.co), quotes (ZenQuotes), Gita verses (vedicscriptures),
 paintings (Wikimedia Commons), stocks (Yahoo Finance), album art (Apple iTunes Search),
-lyrics (LRCLIB), your public GitHub contribution graph, and `git fetch` for updates.
+lyrics (LRCLIB), your public GitHub contribution graph, and GitHub for updates (`git fetch`, or the Releases page for the
+installer version).
 None of these receive personal data beyond what the request itself needs (for example a city name).

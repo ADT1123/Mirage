@@ -16,3 +16,4 @@ scratch/
 secrets.json
 
 .artifact-scratch/
+dist/

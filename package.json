@@ -4,7 +4,7 @@
   "description": "Mirage: a live, usable desktop wallpaper with widgets, 17 themes, Spotlight, a local AI and a CLI.",
   "main": "src/main/main.cjs",
   "bin": {
-    "bro": "cli/main.mjs"
+    "mirage": "cli/main.mjs"
   },
   "scripts": {
     "start": "node cli/main.mjs start",
@@ -14,7 +14,8 @@
     "icon": "electron scripts/make-icon.cjs",
     "rename": "node scripts/rename.cjs",
     "icons": "node scripts/icons.cjs",
-    "release": "node scripts/release.cjs"
+    "release": "node scripts/release.cjs",
+    "dist": "npx --yes electron-builder@26.18.0 --win --publish never"
   },
   "license": "MIT",
   "private": true,
@@ -26,7 +27,7 @@
     "@fontsource/instrument-serif": "^5.3.0",
     "@fontsource/pixelify-sans": "^5.3.0",
     "@fontsource/tiro-devanagari-sanskrit": "^5.3.0",
-    "electron": "^45.1.0",
+    "electron-updater": "^6.8.11",
     "ink": "^8.0.0",
     "koffi": "^3.3.4",
     "react": "^19.3.1",
@@ -36,6 +37,61 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "electron": "^45.1.0",
     "lucide-static": "^1.63.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ADT1123/Mirage-by-BBC.git"
+  },
+  "build": {
+    "appId": "com.mirage.app",
+    "productName": "Mirage",
+    "copyright": "MIT",
+    "asar": false,
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "cli/**/*",
+      "brand.json",
+      "release.json",
+      "package.json",
+      "!assets/logo-source.png"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ADT1123",
+        "repo": "Mirage-by-BBC",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mirage",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Mirage-Setup-${version}.exe",
+      "include": "build/installer.nsh"
+    }
+  },
+  "author": "Mirage"
 }

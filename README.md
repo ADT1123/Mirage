@@ -13,7 +13,19 @@ assistant. No app window, it just becomes your desktop.
 
 **Setup guides:** [Windows](docs/SETUP-WINDOWS.md) · [Linux](docs/SETUP-LINUX.md)
 
-## Quick start
+## Download (Windows)
+
+**[Download the latest Mirage-Setup.exe](https://github.com/ADT1123/Mirage-by-BBC/releases/latest)**, double-click it, done.
+No Git, no Node, no terminal. It installs for your account only (no admin prompt), starts Mirage, and
+updates itself from the same "Update ready" pill later.
+
+Windows may show a blue **"Windows protected your PC"** box the first time, because the installer isn't
+code-signed yet. Click **More info**, then **Run anyway**. To remove Mirage, use Settings → Apps → Mirage.
+
+The installer doesn't include the `mirage` terminal command; everything it does is also in the app
+(Control Center, Settings, Spotlight). For the command, use the developer install below.
+
+## Quick start (developer install)
 
 Needs **Windows 10/11** or **Linux** (see below), **Git** and **Node 22+**. One line puts it on your desktop.
 
@@ -29,7 +41,7 @@ irm https://raw.githubusercontent.com/ADT1123/Mirage-by-BBC/main/scripts/install
 curl -fsSL https://raw.githubusercontent.com/ADT1123/Mirage-by-BBC/main/scripts/install.sh | bash
 ```
 
-The script checks Git and Node, downloads Mirage to your home folder, installs it, turns on the `bro`
+The script checks Git and Node, downloads Mirage to your home folder, installs it, turns on the `mirage`
 command and starts it. It installs nothing else: if Git or Node 22+ is missing it tells you where to
 get it and stops. Options: `-Dir <path>` / `--dir <path>` to pick the folder, `-NoStart` / `--no-start`
 to install without starting.
@@ -45,7 +57,7 @@ npm install
 npm start          # puts it on your desktop
 ```
 
-`npm run stop` brings your normal wallpaper back. Run `npm link` once to use the `bro` command anywhere.
+`npm run stop` brings your normal wallpaper back. Run `npm link` once to use the `mirage` command anywhere.
 
 ### Linux
 
@@ -81,12 +93,14 @@ Good to know:
   - **Landscapes**: dunes, northern lights and a live sky
   - **Astronomy**: the Sun, every planet, tonight's Moon, the real Earth and Earthrise, from real maps
   - **Clay**, **Neon & Tech**, **Color** (gradients in any colors), **Emoji** and the original **Classics**
+- **Dynamic Island**: a MacBook-style notch at the top of the screen. Rest the pointer on it for controls, today, system stats, clipboard history, apps, a cover-flow wallpaper picker and power options. Like the iPhone's, it has live activities: music, a timer (in its own bubble when music is playing too), a volume bar, charging, and a bigger moment for a new song, a finished timer or a reminder. It belongs to the desktop, so app windows cover it instead of it floating over them
+- **Smooth wallpaper changes**: a new wallpaper crossfades in over the old one
 - **Light on any laptop**: wallpapers idle at a low frame rate, speed up while you interact, and never take more than a small share of the GPU
 - **Wallpaper blur** in Control Center, for a calmer desktop behind your widgets
 - **17 themes**, each with light and dark: Aurora, Midnight, Terminal, Cartoon, Blast, Weather, Paper, Synthwave, Zen, Retro, Bhakti, Pastel, Ocean, Sakura, Orbit, Forest, Astronomy
 - **Widgets**: clock (8 styles), GitHub contributions, sticky notes, to-dos, weather (click for full forecast), calendar, countdown, quote, Gita verse, system stats, Smart Stack, Now Playing, photos, memories, dock. Every widget's style, color, font and size can be changed
 - **Set up in four steps** the first time you start it: pick a look, pick your widgets, say who you are, choose how hard it works
-- **Share your setup**: `bro export` turns your whole desktop into one code. A friend runs `bro import <code>` and theirs looks the same. Your name, city, notes and to-dos never travel with it
+- **Share your setup**: `mirage export` turns your whole desktop into one code. A friend runs `mirage import <code>` and theirs looks the same. Your name, city, notes and to-dos never travel with it
 - **Your own photo, gently alive**: a photo background drifts slowly and leans towards the pointer
 - **Kind to a battery**: unplugged, wallpapers ease off; under 20% they stop animating until you plug in. Control Center shows exactly what the wallpaper is costing right now
 - **Updates itself**: a small "Update ready" pill appears when there's a new version; one click installs it
@@ -105,31 +119,31 @@ Runs fully on your PC with [Ollama](https://ollama.com). Nothing is sent online.
 ollama pull llama3.1:8b      # one-time download (~5 GB)
 ```
 
-Then press `Ctrl+Space` and type `ask sort my to-dos by urgency`, or use `bro ai <question>`.
-Switch models with `bro ai models` and `bro ai model <name>`.
+Then press `Ctrl+Space` and type `ask sort my to-dos by urgency`, or use `mirage ai <question>`.
+Switch models with `mirage ai models` and `mirage ai model <name>`.
 
 ## CLI
 
-Run `bro` for the interactive shell (type `/` for the menu), or one command at a time:
+Run `mirage` for the interactive shell (type `/` for the menu), or one command at a time:
 
 ```bash
-bro walls liquid            # list wallpapers (all 89, or one pack)
-bro wall koi pond           # switch wallpaper by name or id
-bro settings                # every setting and its current value
-bro set blur 30             # change any setting (bro set quality balanced, bro set clock 24 ...)
-bro add weather             # add or remove widgets (bro remove weather)
-bro export                   # pack your whole look into one code
-bro import <code>            # wear a setup a friend sent you
-bro theme zen                # switch theme (bro themes lists them)
-bro note ship it --pink     # pin a sticky note
-bro todo record voiceover   # add a task; bro done 1 ticks it off
-bro city Mumbai             # weather location
-bro appearance dark         # light | dark | auto
-bro pet bird                # cat | bird | off
-bro fx snow                 # desktop weather: auto | off | rain | snow | storm
-bro wrapped                 # this week's summary
-bro autostart on            # start when you sign in
-bro help                    # everything else
+mirage walls liquid            # list wallpapers (all 89, or one pack)
+mirage wall koi pond           # switch wallpaper by name or id
+mirage settings                # every setting and its current value
+mirage set blur 30             # change any setting (mirage set quality balanced, mirage set clock 24 ...)
+mirage add weather             # add or remove widgets (mirage remove weather)
+mirage export                   # pack your whole look into one code
+mirage import <code>            # wear a setup a friend sent you
+mirage theme zen                # switch theme (mirage themes lists them)
+mirage note ship it --pink     # pin a sticky note
+mirage todo record voiceover   # add a task; mirage done 1 ticks it off
+mirage city Mumbai             # weather location
+mirage appearance dark         # light | dark | auto
+mirage pet bird                # cat | bird | off
+mirage fx snow                 # desktop weather: auto | off | rain | snow | storm
+mirage wrapped                 # this week's summary
+mirage autostart on            # start when you sign in
+mirage help                    # everything else
 ```
 
 ## Settings and data
@@ -148,8 +162,8 @@ what people see in the update notice; a push that leaves it alone shows "Bug fix
 
 ## Troubleshooting
 
-- **Wallpaper is blank:** run `bro restart`.
-- **Commit graph is empty:** `bro github <your-username>` or `bro repo scan <projects-folder>`.
+- **Wallpaper is blank:** run `mirage restart`.
+- **Commit graph is empty:** `mirage github <your-username>` or `mirage repo scan <projects-folder>`.
 - **AI says Ollama is missing:** install it from ollama.com, then `ollama pull llama3.1:8b`.
 - More fixes for each system: [Windows guide](docs/SETUP-WINDOWS.md#troubleshooting), [Linux guide](docs/SETUP-LINUX.md#troubleshooting).
 

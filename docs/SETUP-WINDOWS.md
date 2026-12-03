@@ -1,6 +1,24 @@
 # Mirage on Windows: setup guide
 
-This guide takes you from nothing to Mirage running on your desktop. You don't need to be a developer.
+## The easy way: the installer
+
+1. Download **Mirage-Setup-x.y.z.exe** from the [latest release](https://github.com/ADT1123/Mirage-by-BBC/releases/latest).
+2. Double-click it. Mirage installs for your account (no admin prompt) and starts.
+3. If Windows shows **"Windows protected your PC"**, click **More info**, then **Run anyway**. It appears
+   because the installer isn't code-signed yet.
+
+That's all: no Node, no Git, no PowerShell. Updates arrive through the **Update ready** pill. To remove
+Mirage, use **Settings → Apps → Installed apps → Mirage → Uninstall** (your notes and settings in
+`$HOME\.mirage` are kept; delete that folder yourself if you want them gone).
+
+This installer doesn't add the `mirage` terminal command. Everything it does is also in the app. If you
+want the command, or want to work on Mirage itself, follow the developer install below.
+
+---
+
+# Developer install (Git and Node)
+
+This part takes you from nothing to Mirage running from source. You don't need to be a developer.
 You'll type a few commands into PowerShell. Copy and paste them exactly.
 
 Works on **Windows 10** and **Windows 11** (including the newer 24H2 desktop).
@@ -50,7 +68,7 @@ irm https://raw.githubusercontent.com/ADT1123/Mirage-by-BBC/main/scripts/install
 ```
 
 It does what those four steps do, in order: downloads Mirage into `$HOME\Mirage-by-BBC`, runs
-`npm install`, runs `npm link` so the `bro` command works, and starts Mirage. It prints each step as
+`npm install`, runs `npm link` so the `mirage` command works, and starts Mirage. It prints each step as
 it goes and stops with a plain explanation if one fails.
 
 It installs nothing on its own. If Git or Node 22+ is missing it tells you the download page and stops,
@@ -142,9 +160,9 @@ If it says *"It did not start in time"*, see [Troubleshooting](#troubleshooting)
 
 ---
 
-## 5. Turn on the `bro` command
+## 5. Turn on the `mirage` command
 
-`bro` lets you control Mirage from any PowerShell window. Inside the `Mirage-by-BBC` folder, run once:
+`mirage` lets you control Mirage from any PowerShell window. Inside the `Mirage-by-BBC` folder, run once:
 
 ```powershell
 npm link
@@ -153,7 +171,7 @@ npm link
 Then test it from anywhere:
 
 ```powershell
-bro status
+mirage status
 ```
 
 **What you should see:** `Mirage is running`, followed by your wallpaper, style, widgets, city and clock settings.
@@ -166,7 +184,7 @@ Don't want to use `npm link`? Every command also works from inside the Mirage fo
 ## 6. Start Mirage when you log in
 
 ```powershell
-bro autostart on
+mirage autostart on
 ```
 
 If Mirage is running, this is applied right away. If not, it's applied the next time Mirage starts.
@@ -174,7 +192,7 @@ You can also flip the **Start with Windows** switch in Settings (see [Settings](
 
 To test it, sign out and sign back in. The wallpaper should appear on its own.
 
-To turn it off: `bro autostart off`.
+To turn it off: `mirage autostart off`.
 
 ---
 
@@ -191,7 +209,7 @@ To turn it off: `bro autostart off`.
 
 If another app already uses `Alt+W`, Mirage tries `Alt+Shift+W`, then `Ctrl+Alt+W`, then `Ctrl+Shift+Alt+E`.
 If `Ctrl+Space` is taken, it tries `Alt+Space`, `Ctrl+Shift+Space`, then `Ctrl+Alt+Space`.
-Run `bro status` to see which edit key you got.
+Run `mirage status` to see which edit key you got.
 
 ### Edit mode (`Alt+W`)
 
@@ -231,30 +249,30 @@ Open **Control Center → Settings**, or the logo menu → **Settings**. Click *
 Right-click the tray icon for: Edit wallpaper, Spotlight, Now Playing, Weekly Wrapped, Check for updates,
 Wallpaper, Widget style, Motion, Restart wallpaper and Quit.
 
-### Useful `bro` commands
+### Useful `mirage` commands
 
-Run `bro` alone for the interactive shell (type `/` for the menu, `Ctrl+C` to leave).
+Run `mirage` alone for the interactive shell (type `/` for the menu, `Ctrl+C` to leave).
 Or run one command at a time:
 
 | Command | Does |
 | --- | --- |
-| `bro start` / `bro stop` / `bro restart` | Start, stop (normal wallpaper comes back), restart |
-| `bro status` | Is it running, and what's on it |
-| `bro edit` | Open edit mode |
-| `bro spotlight` | Open Spotlight |
-| `bro walls` then `bro wall <name>` | List wallpapers, then pick one |
-| `bro themes` then `bro theme <name>` | List styles, then pick one |
-| `bro widgets`, `bro add <widget>`, `bro remove <widget>` | Show, add or remove widgets |
-| `bro note <text>` | Pin a sticky note (add `--pink`, `--blue`, `--green` or `--purple`) |
-| `bro todo <task>`, `bro done <number>` | Add a to-do, tick one off |
-| `bro city <name>` | Weather location (`bro city auto` to detect it) |
-| `bro appearance auto\|light\|dark\|sun` | Light or dark version of every theme |
-| `bro motion on\|off` | Animations on or off (saves battery) |
-| `bro taskbar hide\|show` | Auto-hide the Windows taskbar so the dock takes over |
-| `bro reset` | Put the widgets back to the current theme's layout |
-| `bro config` | Show where your settings file is |
-| `bro doctor` | Check what works on this PC |
-| `bro help` | Everything else |
+| `mirage start` / `mirage stop` / `mirage restart` | Start, stop (normal wallpaper comes back), restart |
+| `mirage status` | Is it running, and what's on it |
+| `mirage edit` | Open edit mode |
+| `mirage spotlight` | Open Spotlight |
+| `mirage walls` then `mirage wall <name>` | List wallpapers, then pick one |
+| `mirage themes` then `mirage theme <name>` | List styles, then pick one |
+| `mirage widgets`, `mirage add <widget>`, `mirage remove <widget>` | Show, add or remove widgets |
+| `mirage note <text>` | Pin a sticky note (add `--pink`, `--blue`, `--green` or `--purple`) |
+| `mirage todo <task>`, `mirage done <number>` | Add a to-do, tick one off |
+| `mirage city <name>` | Weather location (`mirage city auto` to detect it) |
+| `mirage appearance auto\|light\|dark\|sun` | Light or dark version of every theme |
+| `mirage motion on\|off` | Animations on or off (saves battery) |
+| `mirage taskbar hide\|show` | Auto-hide the Windows taskbar so the dock takes over |
+| `mirage reset` | Put the widgets back to the current theme's layout |
+| `mirage config` | Show where your settings file is |
+| `mirage doctor` | Check what works on this PC |
+| `mirage help` | Everything else |
 
 ### Optional: the local AI
 
@@ -264,7 +282,7 @@ The Assistant runs on your PC with [Ollama](https://ollama.com). Install Ollama 
 ollama pull llama3.1:8b
 ```
 
-That's a one-time download of about 5 GB. Then press `Ctrl+Space` and type `ask plan my evening`, or run `bro ai <question>`.
+That's a one-time download of about 5 GB. Then press `Ctrl+Space` and type `ask plan my evening`, or run `mirage ai <question>`.
 
 ---
 
@@ -296,7 +314,7 @@ In PowerShell:
 cd $HOME\Mirage-by-BBC
 git pull
 npm install
-bro restart
+mirage restart
 ```
 
 **If `git pull` complains** that your local changes to `package-lock.json` would be overwritten, run:
@@ -313,17 +331,17 @@ If it lists other files, run `git status` to see them. `git stash` puts your cha
 ## 9. Stopping Mirage and getting your normal wallpaper back
 
 ```powershell
-bro stop
+mirage stop
 ```
 
 You should see `Stopped` and `Your normal wallpaper is back`. Mirage never replaces your Windows wallpaper; it just sits on top of it.
 
 Other ways to stop it: tray icon → **Quit Mirage**, logo menu → **Quit Mirage**, or `npm run stop` inside the folder.
 
-If you used **Hide taskbar** (`bro taskbar hide`), that's a Windows setting and stays on after Mirage stops.
-Run `bro taskbar show` while Mirage is running to bring the taskbar back.
+If you used **Hide taskbar** (`mirage taskbar hide`), that's a Windows setting and stays on after Mirage stops.
+Run `mirage taskbar show` while Mirage is running to bring the taskbar back.
 
-To start again later: `bro start`.
+To start again later: `mirage start`.
 
 ---
 
@@ -331,20 +349,20 @@ To start again later: `bro start`.
 
 Do these in order:
 
-1. **Make sure Mirage is running** (`bro start`), then turn off autostart and bring back the taskbar:
+1. **Make sure Mirage is running** (`mirage start`), then turn off autostart and bring back the taskbar:
 
    ```powershell
-   bro autostart off
-   bro taskbar show
+   mirage autostart off
+   mirage taskbar show
    ```
 
 2. **Stop Mirage:**
 
    ```powershell
-   bro stop
+   mirage stop
    ```
 
-3. **Remove the `bro` command:**
+3. **Remove the `mirage` command:**
 
    ```powershell
    npm unlink -g mirage
@@ -381,14 +399,14 @@ Open **Task Manager → Startup apps** and disable the leftover **Mirage** entry
 ### First, run the check-up
 
 ```powershell
-bro doctor
+mirage doctor
 ```
 
 On Windows it shows your Node version and whether **Updates** (needs Git) and the **Assistant** (needs Ollama, optional) will work.
 
 ### Where's the log?
 
-When Mirage is started with `bro start`, `bro restart`, `bro edit` or `npm start`, it writes a log to:
+When Mirage is started with `mirage start`, `mirage restart`, `mirage edit` or `npm start`, it writes a log to:
 
 ```
 $HOME\.mirage\app.log
@@ -400,11 +418,11 @@ Show the last lines:
 Get-Content "$HOME\.mirage\app.log" -Tail 40
 ```
 
-When Mirage starts on its own at login, nothing is written to this log. Use `bro restart` to get a fresh log.
+When Mirage starts on its own at login, nothing is written to this log. Use `mirage restart` to get a fresh log.
 
 ### PowerShell says scripts are disabled
 
-The error looks like: *"npm.ps1 cannot be loaded because running scripts is disabled on this system"* (or the same for `bro.ps1`).
+The error looks like: *"npm.ps1 cannot be loaded because running scripts is disabled on this system"* (or the same for `mirage.ps1`).
 
 Allow scripts for your own account (no admin needed):
 
@@ -414,14 +432,14 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 Answer `Y` if asked, then try again. Or skip the setting and type `npm.cmd` instead of `npm` (for example `npm.cmd install`).
 
-### `node`, `git` or `bro` "is not recognized"
+### `node`, `git` or `mirage` "is not recognized"
 
 - Close PowerShell and open a new one. New installs only show up in new windows.
-- For `bro`: run `npm link` inside the Mirage folder again, or use `npm run cli -- <command>` from inside the folder.
+- For `mirage`: run `npm link` inside the Mirage folder again, or use `npm run cli -- <command>` from inside the folder.
 
 ### "It did not start in time"
 
-1. Run `bro restart`.
+1. Run `mirage restart`.
 2. If it still fails, read the log (see above).
 3. Make sure `npm install` finished without errors. Run it again inside the Mirage folder if unsure.
 
@@ -429,29 +447,29 @@ Answer `Y` if asked, then try again. Or skip the setting and type `npm.cmd` inst
 
 Try these one at a time:
 
-1. `bro restart` (or tray icon → **Restart wallpaper**).
+1. `mirage restart` (or tray icon → **Restart wallpaper**).
 2. Settings → More settings → **Wallpaper quality** → **Low**, and **Performance** → **Battery saver**.
 3. Settings → More settings → **Graphics**: switch between **Fast GPU** and **Power saving**. Mirage restarts.
 4. Update your graphics driver from your PC or GPU maker.
 5. Test without the graphics card. This lasts only for this run:
 
    ```powershell
-   bro stop
-   $env:WALL_NO_GPU = "1"; bro start
+   mirage stop
+   $env:WALL_NO_GPU = "1"; mirage start
    ```
 
    If the wallpaper shows now, the problem is the graphics driver or setting.
-   To go back to normal, close that PowerShell window, open a new one, and run `bro restart`.
+   To go back to normal, close that PowerShell window, open a new one, and run `mirage restart`.
 
 ### The wallpaper vanished after Explorer restarted
 
-Mirage checks every few seconds and puts itself back. If it doesn't, run `bro restart`.
+Mirage checks every few seconds and puts itself back. If it doesn't, run `mirage restart`.
 
 ### `Alt+W` or `Ctrl+Space` does nothing
 
-Another app probably uses that key. Run `bro status` to see the edit key Mirage got,
+Another app probably uses that key. Run `mirage status` to see the edit key Mirage got,
 or set your own in Settings → More settings → **Rearrange shortcut** / **Spotlight shortcut**.
-You can always use the tray icon, the logo menu, `bro edit` or `bro spotlight`.
+You can always use the tray icon, the logo menu, `mirage edit` or `mirage spotlight`.
 
 ### Update problems
 
@@ -460,21 +478,21 @@ You can always use the tray icon, the logo menu, `bro edit` or `bro spotlight`.
 | *This copy was not cloned with git* | Uninstall, then get Mirage again with `git clone` (step 2). |
 | *Couldn't reach GitHub* / *Could not download the update* | Check your internet, then try again. |
 | *You have changed files in this folder* | See [The manual way](#the-manual-way): `git status`, then `git stash` or `git checkout <file>`. |
-| *Downloaded, but installing new parts failed. Run npm install* | Run `npm install` inside the Mirage folder, then `bro restart`. |
+| *Downloaded, but installing new parts failed. Run npm install* | Run `npm install` inside the Mirage folder, then `mirage restart`. |
 
 ### Start over with fresh settings
 
 ```powershell
-bro stop
+mirage stop
 Rename-Item "$HOME\.mirage" ".mirage-backup"
-bro start
+mirage start
 ```
 
 Mirage creates new default settings. Delete `.mirage-backup` later if you don't need it.
-To reset only the widget layout, use `bro reset` instead.
+To reset only the widget layout, use `mirage reset` instead.
 
 ### More fixes
 
-- **Commit graph is empty:** `bro github <your-username>` or `bro repo scan <projects-folder>`.
+- **Commit graph is empty:** `mirage github <your-username>` or `mirage repo scan <projects-folder>`.
 - **AI says Ollama is missing:** install it from [ollama.com](https://ollama.com), then `ollama pull llama3.1:8b`.
-- **Wrong weather city:** `bro city <your city>`.
+- **Wrong weather city:** `mirage city <your city>`.

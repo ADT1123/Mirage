@@ -2,6 +2,8 @@
 // can organize your desktop (to-dos, notes, countdowns, theme). Nothing leaves this PC.
 // The model replies with a short answer plus structured actions, which we validate and apply.
 
+const fs = require('fs');
+const path = require('path');
 const { spawn } = require('child_process');
 const config = require('../shared/config.cjs');
 const brand = require('../shared/brand.cjs');
@@ -107,16 +109,36 @@ async function call(pathname, body, ms) {
   }
 }
 
-// Ollama installed but not running? start it quietly and wait for it to answer
+// Ollama's own background app on Windows: it runs the server with no console window
+function ollamaApp() {
+  if (process.platform !== 'win32') return null;
+  const dirs = [path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Ollama'), ...String(process.env.PATH || '').split(';')];
+  for (const d of dirs) {
+    const exe = d && path.join(d, 'ollama app.exe');
+    if (exe && fs.existsSync(exe)) return exe;
+  }
+  return null;
+}
+
+// Ollama installed but not running? Start it quietly and wait for it to answer.
+// On Windows a *detached* console program always gets a console window of its own (windowsHide
+// can't stop it), and Ollama's helpers then share it: that was a row of terminals flashing up.
+// So use Ollama's background app there, or `ollama serve` attached and hidden. A start that
+// failed isn't retried for a couple of minutes, so a missing Ollama costs nothing per keystroke.
 let starting = null;
+let failedAt = 0;
 async function ensureServer() {
   try {
     return await call('/api/version', null, 1500);
   } catch {}
+  if (Date.now() - failedAt < 2 * 60 * 1000) return null;
   starting ||= (async () => {
     try {
-      spawn('ollama', ['serve'], { detached: true, stdio: 'ignore', windowsHide: true }).on('error', () => {}).unref();
+      const app = ollamaApp();
+      if (app) spawn(app, [], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
+      else spawn('ollama', ['serve'], { detached: process.platform !== 'win32', stdio: 'ignore', windowsHide: true }).on('error', () => {}).unref();
     } catch {
+      failedAt = Date.now();
       return null;
     }
     for (let i = 0; i < 20; i++) {
@@ -125,6 +147,7 @@ async function ensureServer() {
         return await call('/api/version', null, 1000);
       } catch {}
     }
+    failedAt = Date.now();
     return null;
   })().finally(() => (starting = null));
   return starting;
@@ -188,7 +211,7 @@ async function ask(question, extra = {}, history = [], hooks = {}) {
     }
   } catch (e) {
     if (e.status === 404) return { ok: false, reply: `The model "${model}" isn't downloaded yet. Run: ollama pull ${model}` };
-    if (e.name === 'AbortError') return { ok: false, reply: 'The model took too long. Try a smaller one: bro ai model llama3.2:1b' };
+    if (e.name === 'AbortError') return { ok: false, reply: 'The model took too long. Try a smaller one: mirage ai model llama3.2:1b' };
     if (e instanceof SyntaxError) return { ok: false, reply: 'The model sent back something unreadable. Try again.' };
     return { ok: false, reply: `The local model failed: ${e.message}` };
   }

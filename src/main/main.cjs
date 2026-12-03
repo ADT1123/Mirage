@@ -23,6 +23,7 @@ const wrapped = require('./wrapped.cjs');
 const organize = require('../shared/organize.cjs');
 const updater = require('./updater.cjs');
 const reminders = require('./reminders.cjs');
+const island = require('./island.cjs');
 const lyrics = require('./lyrics.cjs');
 const { Notification } = require('electron');
 
@@ -100,7 +101,10 @@ function registerApp() {
     if (process.platform !== 'win32') return;
     const { shell } = require('electron');
     const lnk = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', `${brand.name}.lnk`);
-    const want = { target: process.execPath, args: `"${ROOT}"`, cwd: ROOT, icon: APP_ICON, iconIndex: 0, appUserModelId: AUMID, description: brand.tagline };
+    // installed from the setup .exe, Mirage.exe is the program itself; from a git clone it is Electron opening this folder
+    const want = app.isPackaged
+      ? { target: process.execPath, args: '', cwd: path.dirname(process.execPath), icon: process.execPath, iconIndex: 0, appUserModelId: AUMID, description: brand.tagline }
+      : { target: process.execPath, args: `"${ROOT}"`, cwd: ROOT, icon: APP_ICON, iconIndex: 0, appUserModelId: AUMID, description: brand.tagline };
     let have = null;
     try {
       have = shell.readShortcutLink(lnk);
@@ -131,6 +135,7 @@ function boot() {
   activity.start();
   setupUpdates();
   setupStats();
+  setupIsland();
   spotlight.startIndexing({ repos: git.repoPaths, action: interact.action, runAction: runSpotlightAction });
   registerSpotlightIpc();
   setTimeout(createSpotlight, 1200);
@@ -163,7 +168,7 @@ function boot() {
   powerMonitor.on('suspend', () => ((locked = true), checkHidden()));
   powerMonitor.on('resume', () => ((locked = false), checkHidden()));
   function checkHidden() {
-    const own = [editor, spot, player, interact.popupWindow()].filter((w) => w && !w.isDestroyed()).map((w) => desktop.hwndOf(w));
+    const own = [editor, spot, player, interact.popupWindow(), island.window()].filter((w) => w && !w.isDestroyed()).map((w) => desktop.hwndOf(w));
     const mon = locked ? null : native.coveredMonitor(own);
     for (const w of wallpapers) {
       if (w.win.isDestroyed()) continue;
@@ -175,6 +180,14 @@ function boot() {
         w.hidden = hidden;
         w.win.webContents.send('wall:hidden', hidden);
       }
+    }
+    // the island slims over a maximized app and hides during a full-screen one
+    const iw = island.window();
+    if (iw) {
+      const b = screen.dipToScreenRect(null, iw.getBounds());
+      const cx = b.x + b.width / 2;
+      const covered = !locked && !!(mon && cx >= mon.left && cx <= mon.right && b.y >= mon.top - 2 && b.y <= mon.bottom);
+      island.setCover({ covered, full: covered && mon.full });
     }
   }
   setInterval(checkHidden, 1500);
@@ -241,6 +254,7 @@ function scheduleRebuild() {
   rebuildTimer = setTimeout(() => {
     rebuildTimer = null;
     if (!quitting) buildWallpapers();
+    island.reposition();
   }, 800);
 }
 
@@ -366,7 +380,7 @@ function hidePlayer() {
 }
 
 function sendAll(channel, payload) {
-  const wins = [...wallpapers.map((w) => w.win), editor, interact.popupWindow(), player, spot];
+  const wins = [...wallpapers.map((w) => w.win), editor, interact.popupWindow(), player, spot, island.window()];
   for (const w of wins) if (w && !w.isDestroyed()) w.webContents.send(channel, payload);
 }
 
@@ -387,6 +401,7 @@ function setupExtras() {
   });
   reminders.start((r) => {
     if (Notification.isSupported()) new Notification({ title: 'Reminder', body: r.text, icon: path.join(ROOT, 'assets', 'icon.png') }).show();
+    island.alert({ kind: 'reminder', title: r.text, at: r.at });
   });
   ipcMain.handle('wrapped:data', () => wrapped.data());
 
@@ -497,6 +512,20 @@ const aiHooks = {
 
 // ---------- updates ----------
 
+// The Dynamic Island replaces the menu bar unless it's switched off in Settings (island: false)
+function setupIsland() {
+  island.register();
+  applyIsland();
+}
+function applyIsland() {
+  if (cfg.island === false) return island.destroy();
+  island.create({
+    reminders: () => reminders.upcoming().slice(0, 4),
+    clipboardOn: () => cfg.clipHistory !== false,
+    quit: () => app.quit(),
+  });
+}
+
 // The wallpaper reports what it costs every couple of seconds; Control Center is its own
 // window, so the numbers pass through here.
 let wallStats = null;
@@ -526,7 +555,7 @@ function setupUpdates() {
   });
   ipcMain.handle('update:apply', async () => {
     const r = await updater.apply();
-    if (r.ok) setTimeout(() => (app.relaunch(), app.exit(0)), 800); // restart into the new version
+    if (r.ok && !r.restarting) setTimeout(() => (app.relaunch(), app.exit(0)), 800); // restart into the new version (the setup .exe restarts itself)
     return r;
   });
 }
@@ -584,7 +613,6 @@ function showSpotlight() {
   const [w] = win.getSize();
   win.setPosition(Math.round(d.workArea.x + (d.workArea.width - w) / 2), Math.round(d.workArea.y + d.workArea.height * 0.2));
   win.webContents.send('spotlight:show');
-  ai.warm(); // the local model loads while you type
   win.show();
   win.focus();
 }
@@ -627,6 +655,8 @@ function runSpotlightAction(name, arg) {
 
 function registerSpotlightIpc() {
   ipcMain.handle('spot:search', (_e, q) => spotlight.search(q));
+  // the local model only loads once you start asking it something (it's ~5 GB)
+  ipcMain.handle('ai:warm', () => (ai.warm(), true));
   ipcMain.handle('spot:icons', (_e, items) => spotlight.icons(items));
   ipcMain.handle('spot:open', (_e, item, reveal) => {
     hideSpotlight();
@@ -641,7 +671,7 @@ function registerSpotlightIpc() {
 // ---------- config sync ----------
 
 function broadcast(sender) {
-  const all = [...wallpapers.map((w) => w.win), editor, interact.popupWindow(), spot, player].filter((w) => w && !w.isDestroyed());
+  const all = [...wallpapers.map((w) => w.win), editor, interact.popupWindow(), spot, player, island.window()].filter((w) => w && !w.isDestroyed());
   for (const w of all) if (w.webContents !== sender) w.webContents.send('config:changed', cfg);
 }
 
@@ -649,12 +679,14 @@ function onSave(next, sender) {
   const prevHotkey = cfg?.hotkey;
   const prevSpot = cfg?.spotlightHotkey;
   const prevAuto = cfg?.autostart;
+  const prevIsland = cfg?.island;
   cfg = next;
   lastJson = JSON.stringify(cfg);
   broadcast(sender);
   refreshTray();
   if (cfg.hotkey !== prevHotkey || cfg.spotlightHotkey !== prevSpot) registerHotkey();
   if (cfg.autostart !== prevAuto) applyAutostart();
+  if ((cfg.island !== false) !== (prevIsland !== false)) applyIsland();
 }
 
 function watchConfig() {
@@ -837,7 +869,7 @@ function startControlServer() {
       case '/update-apply':
         updater.apply().then((r) => {
           reply(r);
-          if (r.ok) setTimeout(() => (app.relaunch(), app.exit(0)), 800);
+          if (r.ok && !r.restarting) setTimeout(() => (app.relaunch(), app.exit(0)), 800);
         });
         return;
       case '/wrapped':
@@ -871,13 +903,21 @@ function startControlServer() {
         const wp = wallpapers.find((w) => !w.win.isDestroyed());
         if (!wp) return reply({ ok: false });
         const which = url.searchParams.get('win');
-        const target = which === 'popup' ? interact.popupWindow() : which === 'player' ? player : which === 'spot' ? spot : which === 'editor' ? editor : wp.win;
+        const target = which === 'popup' ? interact.popupWindow() : which === 'island' ? island.window() : which === 'player' ? player : which === 'spot' ? spot : which === 'editor' ? editor : wp.win;
         target.webContents.capturePage().then((img) => {
           const file = path.join(config.DIR, 'debug-shot.png');
           fs.writeFileSync(file, img.resize({ width: 1280 }).toPNG());
           reply({ ok: true, file });
         });
         return;
+      }
+      case '/debug-island': {
+        const iw = island.window();
+        if (!iw) return reply({ ok: false });
+        island.setOpen(url.searchParams.get('open') !== '0');
+        island.pin(url.searchParams.get('pin') === '1');
+        if (url.searchParams.get('tab')) iw.webContents.send('island:tab', url.searchParams.get('tab'));
+        return reply({ ok: true });
       }
       case '/debug-popup-click': {
         const pop = interact.popupWindow();

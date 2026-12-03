@@ -75,3 +75,4 @@ fs.writeFileSync(PKG, JSON.stringify(pkg, null, 2) + '\n');
 console.log(`${pkg.name} ${next}  ${title}`);
 for (const n of notes) console.log(`  - ${n}`);
 console.log('\nWritten to release.json and package.json. Commit and push them with your changes.');
+console.log(`To publish the Windows installer as well, tag the commit and push the tag:\n  git tag v${next} && git push origin v${next}\nGitHub then builds Mirage-Setup-${next}.exe and attaches it to a release (.github/workflows/release.yml).`);
