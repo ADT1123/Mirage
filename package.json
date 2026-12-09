@@ -38,7 +38,7 @@
   },
   "devDependencies": {
     "electron": "^45.1.0",
-    "lucide-static": "^1.63.0"
+    "lucide-static": "^1.88.0"
   },
   "repository": {
     "type": "git",
