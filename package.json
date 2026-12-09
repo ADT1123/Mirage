@@ -25,7 +25,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource/bangers": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
-    "@fontsource/pixelify-sans": "^5.3.0",
+    "@fontsource/pixelify-sans": "^5.3.1",
     "@fontsource/tiro-devanagari-sanskrit": "^5.3.0",
     "electron-updater": "^6.8.11",
     "ink": "^8.0.0",
